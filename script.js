@@ -69,6 +69,26 @@ function escapeHTML(value) {
     })[char]);
 }
 
+function getSelectedChildIndex() {
+    const selectEl = document.getElementById("selected-child");
+    const idx = Number(selectEl?.value);
+    return Number.isInteger(idx) && santri[idx] ? idx : 0;
+}
+
+function populateChildOptions() {
+    const selectEl = document.getElementById("selected-child");
+    if (!selectEl) return;
+
+    const currentVal = selectEl.value;
+    selectEl.innerHTML = santri.map((s, index) => `
+        <option value="${index}">${escapeHTML(s.nama)} (${escapeHTML(s.kelas)})</option>
+    `).join("");
+
+    if (currentVal && santri[Number(currentVal)]) {
+        selectEl.value = currentVal;
+    }
+}
+
 function isAdmin() {
     return document.getElementById("user-role").value === "admin";
 }
@@ -104,8 +124,13 @@ function renderDashboardAttendance() {
 }
 
 function renderAttendanceTable() {
+    const childIndex = getSelectedChildIndex();
+    const daftarTampil = isAdmin()
+        ? santri.map((s, index) => ({ s, index }))
+        : [{ s: santri[childIndex], index: childIndex }].filter(item => item.s);
+
     document.getElementById("attendance-table").innerHTML =
-        santri.map((s, index) => `
+        daftarTampil.map(({s, index}) => `
             <tr>
                 <td>${index + 1}</td>
                 <td>${editableField(s.nama, index, "nama")}</td>
@@ -129,8 +154,13 @@ function renderAttendanceTable() {
 }
 
 function renderGrades() {
+    const childIndex = getSelectedChildIndex();
+    const daftarTampil = isAdmin()
+        ? santri.map((s, index) => ({ s, index }))
+        : [{ s: santri[childIndex], index: childIndex }].filter(item => item.s);
+
     document.getElementById("grades-table").innerHTML =
-        santri.map((s, index) => {
+        daftarTampil.map(({s, index}) => {
             const rataRata = (s.fiqih + s.tajwid + s.arab) / 3;
 
             return `
@@ -162,6 +192,11 @@ function renderGrades() {
 }
 
 function renderHafalan() {
+    const childIndex = getSelectedChildIndex();
+    const daftarTampil = isAdmin()
+        ? santri.map((s, index) => ({ s, index }))
+        : [{ s: santri[childIndex], index: childIndex }].filter(item => item.s);
+
     const rataHafalan = Math.round(
         santri.reduce((total, s) => total + s.hafalan, 0) / santri.length
     );
@@ -184,7 +219,7 @@ function renderHafalan() {
         `).join("");
 
     document.getElementById("hafalan-cards").innerHTML =
-        santri.map((s, index) => `
+        daftarTampil.map(({s, index}) => `
             <article class="hafalan-card">
                 <h3>${editableField(s.nama, index, "nama")}</h3>
                 <p>${editableField(s.kelas, index, "kelas")} ·
@@ -212,6 +247,11 @@ function formatRupiah(value) {
 }
 
 function renderKeuangan() {
+    const childIndex = getSelectedChildIndex();
+    const daftarTampil = isAdmin()
+        ? santri.map((s, index) => ({ s, index }))
+        : [{ s: santri[childIndex], index: childIndex }].filter(item => item.s);
+
     const totalTagihan = santri.reduce((total, s) => total + s.tagihan, 0);
     const totalDibayar = santri.reduce((total, s) => total + s.dibayar, 0);
     const totalSisa = totalTagihan - totalDibayar;
@@ -220,7 +260,7 @@ function renderKeuangan() {
     document.getElementById("total-dibayar").textContent = formatRupiah(totalDibayar);
     document.getElementById("total-sisa").textContent = formatRupiah(totalSisa);
 
-    document.getElementById("finance-table").innerHTML = santri.map((s, index) => {
+    document.getElementById("finance-table").innerHTML = daftarTampil.map(({s, index}) => {
         const sisa = s.tagihan - s.dibayar;
         const status = sisa === 0 ? "Lunas" : sisa <= 200000 ? "Tersisa" : "Belum Lunas";
 
@@ -269,13 +309,23 @@ function renderAllData() {
 
 function updateRoleDisplay() {
     const admin = isAdmin();
+    const childWrapper = document.getElementById("parent-child-wrapper");
+
     document.querySelector(".sidebar-bottom strong").textContent =
         admin ? "Admin Pesantren" : "Orang Tua Santri";
     document.querySelector(".avatar").textContent = admin ? "A" : "O";
     document.querySelector(".demo-label").textContent = admin
         ? "● Mode Admin: dapat mengedit semua data"
-        : "● Mode Orang Tua: hanya melihat data";
+        : "● Mode Orang Tua: hanya melihat status anak";
     document.getElementById("add-student-link").hidden = !admin;
+
+    if (childWrapper) {
+        childWrapper.hidden = admin;
+    }
+
+    if (!admin) {
+        populateChildOptions();
+    }
 
     if (!admin && document.getElementById("tambah-santri").classList.contains("active")) {
         showPage("dashboard");
@@ -325,6 +375,10 @@ document.querySelectorAll("[data-go]").forEach(button => {
 // Peran hanya mengatur tampilan pada prototipe ini; tidak menggantikan autentikasi server.
 document.getElementById("user-role")
     .addEventListener("change", updateRoleDisplay);
+
+document.getElementById("selected-child")?.addEventListener("change", () => {
+    renderAllData();
+})
 
 // LOGIKA MULTI-STEP FROM
 let currentStep = 1;
