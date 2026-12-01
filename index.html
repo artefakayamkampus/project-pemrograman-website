@@ -9,7 +9,37 @@
     <script src="script.js" defer></script>
 </head>
 
-<body>
+<body class="logged-out">
+    <!-- LOADING -->
+    <div id="loader" class="loader" hidden aria-live="polite" role="status">
+        <div class="loader-box">
+            <div class="spinner" aria-hidden="true"></div>
+            <p id="loader-text">Memuat...</p>
+        </div>
+    </div>
+
+    <!-- LAYAR LOGIN -->
+    <section id="login-screen" class="login-screen">
+        <form id="login-form" class="login-card" autocomplete="off">
+            <h2>Ribath Hidayatul Qur'an</h2>
+            <p class="description">Masuk untuk membuka Portal Akademik Santri</p>
+
+            <div class="form-field">
+                <label for="login-username">Username</label>
+                <input id="login-username" type="text" required>
+            </div>
+            <div class="form-field">
+                <label for="login-password">Password</label>
+                <input id="login-password" type="password" required>
+            </div>
+
+            <p id="login-error" class="login-error" aria-live="polite"></p>
+            <button type="submit" class="primary-button login-button">Masuk</button>
+            <p class="description login-hint">
+                Demo: admin / admin123 &nbsp;|&nbsp; ortu1 / ortu123
+            </p>
+        </form>
+    </section>
     <aside class="sidebar">
         <div class="brand">
             <div class="brand-icon" aria-hidden="true">
@@ -73,15 +103,7 @@
             <div class="avatar">A</div>
             <div class="profile-info">
                 <strong>Admin Pesantren</strong>
-                <label for="user-role">Peran pengguna</label>
-                <select id="user-role" class="role-select" aria-label="Pilih peran pengguna">
-                    <option value="admin">Admin Pengelola</option>
-                    <option value="parent">Orang Tua Santri</option>
-                </select>
-                <div id="parent-child-wrapper" hidden style="margin-top: 8px;">
-                    <label for="selected-child">Pilih data anak</label>
-                    <select id="selected-child" class="role-select" aria-label="Pilih anak santri"></select>
-                </div>
+                <button type="button" id="logout-button" class="logout-button">Keluar</button>
             </div>
         </div>
     </aside>
