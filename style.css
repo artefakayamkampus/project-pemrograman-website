@@ -845,6 +845,21 @@ body.logged-out .login-screen {
         flex-direction: column;
     }
 
+    .login-card {
+        padding: 22px 18px;
+        border-radius: 12px;
+    }
+
+    .loader-box {
+        padding: 22px 24px;
+    }
+
+    .topbar {
+        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
     .sidebar {
         width: 100%;
         padding: 16px;
@@ -886,9 +901,21 @@ body.logged-out .login-screen {
     }
 
     .demo-label {
-        max-width: 48%;
+        max-width: 100%;
         line-height: 1.4;
-        text-align: center;
+        text-align: left;
+    }
+
+    .stepper {
+        gap: 6px;
+    }
+
+    .step-divider {
+        margin: 0 4px;
+    }
+
+    .step-title {
+        font-size: 11px;
     }
 
     .welcome {
@@ -905,6 +932,16 @@ body.logged-out .login-screen {
 
     .finance-summary {
         grid-template-columns: 1fr;
+    }
+
+    .form-actions {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+
+    .form-actions .primary-button,
+    .form-actions .secondary-button {
+        width: 100%;
     }
 
     .form-grid {
