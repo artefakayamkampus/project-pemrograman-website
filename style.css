@@ -717,15 +717,23 @@ body.logged-out .login-screen {
     max-width: 380px;
     background: var(--white);
     border: 1px solid var(--border);
+    border-top: 4px solid var(--green);
     border-radius: 14px;
     padding: 30px;
     display: grid;
     gap: 16px;
+    box-shadow: 0 12px 28px rgb(16 43 76 / 10%);
 }
 
 .login-card h2 {
     color: var(--dark-green);
     font-size: 20px;
+}
+
+.login-card .form-field input:focus {
+    outline: none;
+    border-color: var(--green);
+    box-shadow: 0 0 0 3px rgb(23 59 103 / 12%);
 }
 
 .login-card .description {
@@ -745,6 +753,11 @@ body.logged-out .login-screen {
 
 .login-hint {
     text-align: center;
+    background: var(--light-green);
+    color: var(--dark-green);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-weight: 500;
 }
 
 .logout-button {
